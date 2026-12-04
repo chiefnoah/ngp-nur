@@ -39,7 +39,10 @@ current_hashes=`{awk '
     print $3
   }
 ' $file}
-artifacts=(arm64 x86_64)
+artifacts=`{awk '
+  $1 == "os" { gsub(/[";]/, "", $3); os = $3 }
+  $1 == "arch" { gsub(/[";]/, "", $3); print os "_" $3 }
+' $file}
 
 if(! ~ $#current_hashes $#artifacts) {
   echo 'mcp-victoriatraces: could not determine the current artifact hashes' >[1=2]
@@ -47,11 +50,11 @@ if(! ~ $#current_hashes $#artifacts) {
 }
 
 hashes=()
-for(arch in $artifacts) {
-  url=$repo/releases/download/v$latest/mcp-victoriatraces_Linux_$arch.tar.gz
+for(artifact in $artifacts) {
+  url=$repo/releases/download/v$latest/mcp-victoriatraces_$artifact.tar.gz
   hash=`{nix store prefetch-file --json $url | jq -r .hash}
   if(! ~ $#hash 1 || ~ $hash null '') {
-    echo 'mcp-victoriatraces: could not determine the '$arch' artifact hash' >[1=2]
+    echo 'mcp-victoriatraces: could not determine the '$artifact' artifact hash' >[1=2]
     exit 1
   }
   hashes=($hashes $hash)
@@ -61,7 +64,7 @@ echo 'mcp-victoriatraces: '$current' -> '$latest
 
 perl -0pi -e 'BEGIN { $old = shift; $new = shift } s/\Q$old\E/$new/g' \
   $current $latest $file
-for(i in `{seq 2}) {
+for(i in `{seq $#artifacts}) {
   perl -0pi -e 'BEGIN { $old = shift; $new = shift } s/\Q$old\E/$new/g' \
     $current_hashes($i) $hashes($i) $file
 }

@@ -3,7 +3,7 @@ flag e +
 
 cd `{dirname $0}
 
-for(tool in awk curl jq mktemp nix npm perl tar) {
+for(tool in awk curl jq mktemp nix npm perl) {
   if(! whatis $tool > /dev/null >[2=1]) {
     echo 'error: required command not found: '$tool >[1=2]
     exit 127
@@ -26,18 +26,31 @@ if(~ $current $latest) {
 }
 
 url=$registry/-/rea-agents-$latest.tgz
-hash=`{nix store prefetch-file --json $url | jq -er .hash}
-src=`{nix store prefetch-file --json --expected-hash $hash $url | jq -er .storePath}
+prefetch=`{nix store prefetch-file --json $url}
+hash=`{echo $prefetch | jq -er .hash}
+archive=`{echo $prefetch | jq -er .storePath}
+if(! ~ $#hash 1 || ! ~ $#archive 1) {
+  echo 'rea: cannot fetch the archive' >[1=2]
+  exit 1
+}
+
+# Read the manifest from the same archive that supplies the package hash.
+src=`{nix store prefetch-file --json --unpack file://$archive | jq -er .storePath}
+if(! ~ $#src 1) {
+  echo 'rea: cannot unpack the archive' >[1=2]
+  exit 1
+}
+
 work=`{mktemp -d}
-tar -xzOf $src package/package.json | jq 'del(.devDependencies)' > $work/package.json
+jq -e 'del(.devDependencies)' $src/package.json > $work/package.json
 package_dir=`{pwd}
 cd $work
 npm install --package-lock-only --ignore-scripts --omit=dev
 cd $package_dir
 deps_hash=`{nix run 'nixpkgs#prefetch-npm-deps' -- $work/package-lock.json}
 
-if(! ~ $#hash 1 || ! ~ $#deps_hash 1) {
-  echo 'rea: cannot determine the archive or dependency hash' >[1=2]
+if(! ~ $#deps_hash 1) {
+  echo 'rea: cannot determine the dependency hash' >[1=2]
   exit 1
 }
 

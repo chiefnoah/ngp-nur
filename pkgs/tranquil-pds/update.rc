@@ -37,4 +37,5 @@ if(! ~ $#hash 1) {
 rm $log
 
 perl -0pi -e 'BEGIN { $hash = shift } s/cargoHash = "[^"]+"/cargoHash = "$hash"/' $hash $file
-nix build path:.#checks.^`{nix eval --impure --raw --expr builtins.currentSystem}^.tranquil-pds-vendor --no-link
+system=`{nix eval --impure --raw --expr builtins.currentSystem}
+nix build 'path:.#checks.'^$system^.tranquil-pds-vendor --no-link

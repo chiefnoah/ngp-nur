@@ -3,7 +3,7 @@ flag e +
 
 cd `{dirname $0}
 
-for(tool in awk git nix) {
+for(tool in awk git jq mktemp nix perl) {
   if(! whatis $tool > /dev/null >[2=1]) {
     echo 'error: required command not found: '$tool >[1=2]
     exit 127
@@ -39,7 +39,45 @@ if(~ $current $latest) {
   exit 0
 }
 
-echo 'rust-glancer: '$current' -> '$latest
+archive=$repo/archive/$latest_tag.tar.gz
+prefetch=`{nix store prefetch-file --json --unpack --name source $archive}
+hash=`{echo $prefetch | jq -er .hash}
+source=`{echo $prefetch | jq -er .storePath}
+if(! ~ $#hash 1 || ! ~ $#source 1) {
+  echo 'rust-glancer: cannot fetch the source archive' >[1=2]
+  exit 1
+}
 
-cd ../..
-nix run 'nixpkgs#nix-update' -- --flake --version=$latest rust-glancer
+log=`{mktemp}
+# Force a hash mismatch without changing the package pins.
+if(nix build --impure --no-link --argstr source $source --argstr version $latest --expr '
+  { source, version }:
+  let
+    flake = builtins.getFlake ("path:" + toString ../..);
+    package = flake.packages.${builtins.currentSystem}.rust-glancer;
+    updated = package.overrideAttrs (_: {
+      inherit version;
+      src = builtins.storePath source;
+      cargoHash = flake.inputs.nixpkgs.lib.fakeHash;
+    });
+  in updated.cargoDeps.vendorStaging
+' > $log >[2=1]) {
+  echo 'rust-glancer: expected a dependency hash mismatch' >[1=2]
+  rm $log
+  exit 1
+}
+
+cargo_hash=`{awk '/got: *sha256-/ { print $2 }' $log}
+if(! ~ $#cargo_hash 1) {
+  cat $log >[1=2]
+  rm $log
+  exit 1
+}
+rm $log
+
+perl -0pi -e 'BEGIN { ($version, $hash, $cargo) = splice @ARGV, 0, 3 }
+  s/version = "[^"]+"/version = "$version"/;
+  s/(?<!\w)hash = "[^"]+"/hash = "$hash"/;
+  s/cargoHash = "[^"]+"/cargoHash = "$cargo"/;' \
+  $latest $hash $cargo_hash $file
+echo 'rust-glancer: '$current' -> '$latest
