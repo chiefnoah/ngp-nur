@@ -19,3 +19,4 @@ update:V:
 	./pkgs/rc2/update.rc &
 	./pkgs/tranquil-pds/update.rc &
 	wait
+	./pkgs/gufo/update.rc

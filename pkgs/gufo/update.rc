@@ -1,0 +1,39 @@
+#!/usr/bin/env rc
+flag e +
+
+cd `{dirname $0}^/../..
+
+for(tool in awk curl jq nix perl) {
+  if(! whatis $tool > /dev/null >[2=1]) {
+    echo 'error: required command not found: '$tool >[1=2]
+    exit 127
+  }
+}
+
+file=flake.nix
+current=`{awk '
+  /github:gufo-org\/gufo\// {
+    sub(/.*github:gufo-org\/gufo\//, "")
+    sub(/".*/, "")
+    print
+    exit
+  }
+' $file}
+latest=`{curl -fsSL https://api.github.com/repos/gufo-org/gufo/releases/latest |
+  jq -r .tag_name}
+
+if(! ~ $#current 1 || ! ~ $#latest 1 || ~ $latest null '') {
+  echo 'gufo: could not determine the current or latest version' >[1=2]
+  exit 1
+}
+
+if(~ $current $latest) {
+  echo 'gufo: current ('$current')'
+  exit 0
+}
+
+echo 'gufo: '$current' -> '$latest
+
+perl -0pi -e 'BEGIN { $old = shift; $new = shift } s#\Qgithub:gufo-org/gufo/$old\E#github:gufo-org/gufo/$new#g' \
+  $current $latest $file
+nix flake update gufo

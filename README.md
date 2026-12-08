@@ -12,6 +12,8 @@ This repository currently exports:
 - `dnscontrol`
 - `foundryvtt_14_367`
 - `fx`
+- `gufo` (`x86_64-linux` flake output)
+- `gufo-sdk` (`x86_64-linux` flake output)
 - `janet-lsp`
 - `memphis98-icon-theme`
 - `opencode-v2`
@@ -252,6 +254,69 @@ Run `sudo dnscontrol-preview` before applying changes with
 `sudo dnscontrol-push`. DNS is never changed during NixOS activation. An
 optional `ngp.dnscontrol.apply` service and timer can automate pushes after the
 configuration has been reviewed.
+
+### Gufo
+
+The `gufo` NixOS module runs named `gufo serve` instances on AMD Strix Halo
+(`x86_64-linux`). It exposes GPU and NPU device nodes, sets unlimited locked
+memory, restarts on GPU device loss, and wires in upstream
+`services.gufo-model-sync`. Configure `https://gufo.cachix.org` to fetch
+prebuilt upstream binaries.
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.ngp-nur.nixosModules.gufo ];
+
+  services.gufo = {
+    hostTuning = {
+      gttSizeMiB = 121539;
+      npuKeepAwake = true;
+    };
+
+    instances.llm = {
+      model = "qwen3.8-flash-next";
+      servedModelNames = [ "qwen" ];
+      port = 8080;
+      llm.cacheDisk = "/var/cache/gufo/llm";
+    };
+
+    instances.embed = {
+      modality = "embedding";
+      model = "/var/lib/gufo/models/embeddinggemma-2";
+      port = 8081;
+    };
+  };
+
+  services.gufo-model-sync = {
+    enable = true;
+    models = [ "qwen3-asr" ];
+  };
+}
+```
+
+## Home Manager Modules
+
+### Gufo
+
+The `gufo` Home Manager module installs the `gufo` CLI, exports
+`GUFO_MODELS_DIR` and `GUFO_EXTENSIONS_DIR`, and runs named user systemd
+services on `x86_64-linux`.
+
+```nix
+{ config, inputs, ... }:
+{
+  imports = [ inputs.ngp-nur.homeModules.gufo ];
+
+  programs.gufo.enable = true;
+
+  services.gufo.instances.llm = {
+    model = "qwen3.8-flash-next";
+    port = 8080;
+    llm.cacheDisk = "${config.xdg.cacheHome}/gufo/llm";
+  };
+}
+```
 
 ## Local Checks
 

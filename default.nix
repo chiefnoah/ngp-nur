@@ -9,6 +9,8 @@
 
 {
   pkgs ? import <nixpkgs> { },
+  gufo ? null,
+  gufo-sdk ? null,
   tranquil-pds ? pkgs.tranquil-pds,
 }:
 
@@ -52,4 +54,10 @@ in
   tree-sitter-mk = pkgs.callPackage ./pkgs/tree-sitter-mk { };
   tree-sitter-rcsh = pkgs.callPackage ./pkgs/tree-sitter-rcsh { };
   tranquil-pds = pkgs.callPackage ./pkgs/tranquil-pds { upstream = tranquil-pds; };
+}
+// pkgs.lib.optionalAttrs (gufo != null) {
+  inherit gufo;
+}
+// pkgs.lib.optionalAttrs (gufo-sdk != null) {
+  inherit gufo-sdk;
 }
