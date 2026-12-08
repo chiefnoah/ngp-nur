@@ -2,6 +2,8 @@
   description = "chiefnoah's NUR package repository";
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
+    # Keep Gufo's own ROCm 10.1 / nixpkgs pins intact for gufo.cachix.org cache hits.
+    gufo.url = "github:gufo-org/gufo/v0.41.0";
     tranquil-pds = {
       url = "git+https://tangled.org/tranquil.farm/tranquil-pds?ref=refs/tags/v0.8.0";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -15,6 +17,7 @@
     {
       self,
       nixpkgs,
+      gufo,
       pre-commit-hooks,
       tranquil-pds,
     }:
@@ -38,6 +41,8 @@
         system:
         import ./default.nix {
           pkgs = import nixpkgs { inherit system; };
+          gufo = gufo.packages.${system}.release or null;
+          gufo-sdk = gufo.packages.${system}.release-sdk or null;
           tranquil-pds = tranquil-pds.packages.${system}.tranquil-pds;
         }
       );
@@ -74,12 +79,19 @@
             }
         // nixpkgs.lib.optionalAttrs (system == "x86_64-linux") {
           dir2opds = nixpkgs.legacyPackages.x86_64-linux.callPackage ./tests/dir2opds.nix { };
+          gufo = nixpkgs.legacyPackages.x86_64-linux.callPackage ./tests/gufo.nix {
+            inherit gufo;
+          };
           provenance = nixpkgs.legacyPackages.x86_64-linux.callPackage ./tests/provenance.nix { };
         }
       );
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
-      nixosModules = import ./nixos-modules;
-      homeModules = import ./home-modules;
+      nixosModules = (import ./nixos-modules) // {
+        gufo = import ./nixos-modules/gufo.nix { inherit gufo; };
+      };
+      homeModules = (import ./home-modules) // {
+        gufo = import ./home-modules/gufo.nix { inherit gufo; };
+      };
       # darwinModules = import ./darwin-modules;
       # flakeModules = import ./flake-modules;
     };
