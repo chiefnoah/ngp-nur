@@ -79,7 +79,7 @@
       );
       formatter = forAllSystems (system: nixpkgs.legacyPackages.${system}.nixfmt);
       nixosModules = import ./nixos-modules;
-      # homeModules = import ./home-modules;
+      homeModules = import ./home-modules;
       # darwinModules = import ./darwin-modules;
       # flakeModules = import ./flake-modules;
     };
