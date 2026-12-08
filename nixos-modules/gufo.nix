@@ -85,9 +85,9 @@ let
         PrivateDevices = false;
         DevicePolicy = "closed";
         DeviceAllow = [
-          "/dev/kfd rw"
-          "/dev/dri rw"
-          "/dev/accel rw"
+          "char-kfd rw"
+          "char-drm rw"
+          "char-accel rw"
         ];
         PrivateTmp = true;
         ProtectClock = true;

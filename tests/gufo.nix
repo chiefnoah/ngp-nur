@@ -268,6 +268,13 @@ let
       llmService.serviceConfig.DevicePolicy == "closed"
     ) "DevicePolicy must be closed";
     assert lib.assertMsg (
+      llmService.serviceConfig.DeviceAllow == [
+        "char-kfd rw"
+        "char-drm rw"
+        "char-accel rw"
+      ]
+    ) "DeviceAllow must use systemd char-* device group specifiers, not directory paths";
+    assert lib.assertMsg (
       llmService.serviceConfig.EnvironmentFile == [ "/run/secrets/gufo-hf.env" ]
     ) "EnvironmentFile not wired";
     assert lib.assertMsg (lib.hasInfix "100%% ready" ttsService.serviceConfig.ExecStart)
