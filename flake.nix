@@ -3,7 +3,7 @@
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
     # Keep Gufo's own ROCm 10.1 / nixpkgs pins intact for gufo.cachix.org cache hits.
-    gufo.url = "github:gufo-org/gufo/v0.41.0";
+    gufo.url = "github:gufo-org/gufo/v0.40.0";
     tranquil-pds = {
       url = "git+https://tangled.org/tranquil.farm/tranquil-pds?ref=refs/tags/v0.8.0";
       inputs.nixpkgs.follows = "nixpkgs";
