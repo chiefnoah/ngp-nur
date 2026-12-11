@@ -1,4 +1,4 @@
-{ callPackage, goose }:
+{ callPackage }:
 let
   pin = builtins.fromJSON (builtins.readFile ./source.json);
   source = builtins.fetchTarball {
@@ -7,6 +7,5 @@ let
   };
 in
 callPackage "${source}/nix/rc2.nix" {
-  inherit goose;
   inherit (pin) version;
 }
