@@ -5,23 +5,23 @@
 }:
 
 let
-  version = "0.0.18";
+  version = "0.0.20";
   artifacts = {
     "aarch64-darwin" = {
       artifact = "macos-aarch64";
-      hash = "sha256-837qfq8kj3p1dl/D9xvne8+8Q+rvXL521yHa25dHnP4=";
+      hash = "sha256-sKKoaTSd2779bRAC4qgPFO6Jq56dTDEKQA+9aiMmC2U=";
     };
     "aarch64-linux" = {
       artifact = "linux-aarch64";
-      hash = "sha256-Qyo0O30PsV3ORUqx4QBAHfHuTwH7HmiaZFV+a5pX7OU=";
+      hash = "sha256-y+DkGlfgMdhB8zOoPKGKzD3QozlD7L6RpChCCmrbcsg=";
     };
     "x86_64-darwin" = {
       artifact = "macos-x86_64";
-      hash = "sha256-vsxvaNQv8gYGzXg7cmMCh6uSvG7vLXAO053hfVK33T4=";
+      hash = "sha256-15B1vMFo4V3LeUY91LBn4SAoCfknUH82+YCleWL3bsY=";
     };
     "x86_64-linux" = {
       artifact = "linux-x86_64";
-      hash = "sha256-5JEgQMH7KhzaQWL9j0D8ZqqAoaCjBq9jMrVCa9ysmbY=";
+      hash = "sha256-IL1hrD0FWDRNVA8RTQUIj8n59M/qz+05TnhcmsWvaEo=";
     };
   };
   inherit (artifacts.${stdenvNoCC.hostPlatform.system}) artifact hash;
