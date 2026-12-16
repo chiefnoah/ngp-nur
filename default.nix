@@ -25,6 +25,8 @@ in
   # flakeModules = { }; # flake-parts modules
   overlays = import ./overlays; # nixpkgs overlays
 
+  blood = pkgs.callPackage ./pkgs/blood { };
+  blood-tools = pkgs.callPackage ./pkgs/blood-tools { };
   chicago95-theme = pkgs.callPackage ./pkgs/chicago95-theme { };
   celld = pkgs.callPackage ./pkgs/celld { };
   dnscontrol = pkgs.callPackage ./pkgs/dnscontrol { };

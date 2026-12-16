@@ -6,6 +6,8 @@
 
 This repository currently exports:
 
+- `blood`
+- `blood-tools`
 - `chicago95-theme`
 - `celld`
 - `dir2opds`
@@ -39,6 +41,27 @@ environment.systemPackages = [
   pkgs.nur.repos.chiefnoah.rcsh-language-server
 ];
 ```
+
+### Blood
+
+The `blood` package provides the self-hosted compiler, runtime archive, and standard library for the Blood language.
+The wrapper sets default paths for the runtime, standard library, and LLVM 18 tools, so `blood` runs without setup in `~/.blood`.
+The self-hosted compiler targets `x86_64-linux` only.
+
+The `blood-tools` package provides `blood-lsp` (the LSP server), `blood-fmt` (the formatter), and `blood-ucm` (the codebase manager).
+You can install both packages together without file conflicts.
+
+```console
+nix build .#blood .#blood-tools
+nix run .#blood -- version
+./pkgs/blood/update.rc
+./pkgs/blood-tools/update.rc
+```
+
+Blood has no background service and no default user configuration file.
+No NixOS module or Home Manager module is necessary.
+Add `blood` and `blood-tools` to `environment.systemPackages` or `home.packages`.
+Configure your editor to use `blood-lsp` and `blood-fmt`.
 
 ### rc2
 
