@@ -52,6 +52,7 @@
       checks = forAllSystems (
         system:
         {
+          mr-boxington-modules = nixpkgs.legacyPackages.${system}.callPackage ./tests/mr-boxington.nix { };
           rcsh-language-server = self.packages.${system}.rcsh-language-server;
           tranquil-pds-vendor = self.packages.${system}.tranquil-pds.cargoDeps;
           pre-commit-check = pre-commit-hooks.lib.${system}.run {
@@ -90,7 +91,7 @@
       homeModules = (import ./home-modules) // {
         gufo = import ./home-modules/gufo.nix { inherit gufo; };
       };
-      # darwinModules = import ./darwin-modules;
+      darwinModules = import ./darwin-modules;
       # flakeModules = import ./flake-modules;
     };
 }

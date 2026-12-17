@@ -102,3 +102,33 @@ test('tranquil-pds verifies the updated vendor pin', t => {
   assert.equal(result.status, 0, result.stderr);
   assert.ok(readFileSync(join(pkg, 'default.nix'), 'utf8').includes(`cargoHash = "${hash}";`));
 });
+
+test('mr-boxington updater updates version, source hash, and cargoHash', t => {
+  const { root, stub, run } = fixture(t);
+  const pkg = join(root, 'pkgs', 'mr-boxington');
+  cpSync(new URL('../pkgs/mr-boxington/', import.meta.url), pkg, { recursive: true });
+  const version = '9.9.9';
+  const srcHash = 'sha256-srcHashTest=';
+  const cargoHash = 'sha256-cargoHashTest=';
+
+  stub('git', `console.log('deadbeef\\trefs/tags/v${version}');`);
+  stub('nix', `
+    const args = process.argv.slice(2);
+    if (args[0] === 'store' && args[1] === 'prefetch-file') {
+      console.log(JSON.stringify({ hash: '${srcHash}', storePath: '/nix/store/fake-source' }));
+      process.exit(0);
+    }
+    if (args[0] === 'build') {
+      console.error('got:    ${cargoHash}');
+      process.exit(1);
+    }
+    process.exit(2);
+  `);
+
+  const result = run('./pkgs/mr-boxington/update.rc');
+  assert.equal(result.status, 0, result.stderr);
+  const updated = readFileSync(join(pkg, 'default.nix'), 'utf8');
+  assert.ok(updated.includes(`version = "${version}";`));
+  assert.ok(updated.includes(`hash = "${srcHash}";`));
+  assert.ok(updated.includes(`cargoHash = "${cargoHash}";`));
+});

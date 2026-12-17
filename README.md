@@ -18,6 +18,7 @@ This repository currently exports:
 - `gufo-sdk` (`x86_64-linux` flake output)
 - `janet-lsp`
 - `memphis98-icon-theme`
+- `mr-boxington`
 - `opencode-v2`
 - `rc2`
 - `rea`
@@ -318,6 +319,31 @@ prebuilt upstream binaries.
 }
 ```
 
+### mr-boxington
+
+The `mr-boxington` NixOS module installs `mbx`, prepends its Cargo shim to `PATH`
+when `wrapCargo` is true, and exports `settings` as `MBX_*` session variables.
+Set `enableBuildServer = true` to install `bubblewrap` for SSH build offloading.
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.ngp-nur.nixosModules.mr-boxington ];
+
+  programs.mr-boxington = {
+    enable = true;
+    settings = {
+      gc.max_total_size = "50GiB";
+      scheduler.reserve_cpus = 2;
+    };
+  };
+}
+```
+
+Do not put secret tokens in `settings`; set `settings.remote.token_file` to a
+runtime path instead. Nested TOML tables such as `linker.profiles` require the
+Home Manager module because `mbx` reads no system-wide `config.toml`.
+
 ## Home Manager Modules
 
 ### Gufo
@@ -337,6 +363,50 @@ services on `x86_64-linux`.
     model = "qwen3.8-flash-next";
     port = 8080;
     llm.cacheDisk = "${config.xdg.cacheHome}/gufo/llm";
+  };
+}
+```
+
+### mr-boxington
+
+The `mr-boxington` Home Manager module installs `mbx`, prepends its Cargo shim
+to `home.sessionPath`, and writes `settings` to `mbx/config.toml`. Set
+`enableRustAnalyzer = true` to route `rust-analyzer` checks through `mbx`.
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.ngp-nur.homeModules.mr-boxington ];
+
+  programs.mr-boxington = {
+    enable = true;
+    enableRustAnalyzer = true;
+    settings = {
+      gc.max_total_size = "50GiB";
+      linker.profiles.dev.default = "rust-lld";
+    };
+  };
+}
+```
+
+## nix-darwin Modules
+
+### mr-boxington
+
+The `mr-boxington` nix-darwin module installs `mbx`, prepends its Cargo shim to
+`environment.systemPath`, and exports `settings` as `MBX_*` variables.
+
+```nix
+{ inputs, ... }:
+{
+  imports = [ inputs.ngp-nur.darwinModules.mr-boxington ];
+
+  programs.mr-boxington = {
+    enable = true;
+    settings = {
+      gc.max_total_size = "50GiB";
+      scheduler.reserve_cpus = 2;
+    };
   };
 }
 ```

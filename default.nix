@@ -23,7 +23,7 @@ in
   lib = import ./lib { inherit pkgs; }; # functions
   nixosModules = import ./nixos-modules; # NixOS modules
   homeModules = import ./home-modules; # Home Manager modules
-  # darwinModules = { }; # nix-darwin modules
+  darwinModules = import ./darwin-modules; # nix-darwin modules
   # flakeModules = { }; # flake-parts modules
   overlays = import ./overlays; # nixpkgs overlays
 
@@ -43,6 +43,7 @@ in
   memphis98-icon-theme = pkgs.callPackage ./pkgs/memphis98-icon-theme { };
   mcp-victorialogs = pkgs.callPackage ./pkgs/mcp-victorialogs { };
   mcp-victoriatraces = pkgs.callPackage ./pkgs/mcp-victoriatraces { };
+  mr-boxington = pkgs.callPackage ./pkgs/mr-boxington { };
   retro-5-classic98-openbox-theme = pkgs.callPackage ./pkgs/retro-5-classic98-openbox-theme { };
   windows-classic-theme = pkgs.callPackage ./pkgs/windows-classic-theme { };
   windows98-lxqt-theme = pkgs.callPackage ./pkgs/windows98-lxqt-theme { };
