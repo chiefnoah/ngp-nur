@@ -6,27 +6,27 @@
 }:
 
 let
-  version = "1.5.0";
+  version = "1.6.0";
   artifacts = {
     "aarch64-darwin" = {
       os = "Darwin";
       arch = "arm64";
-      hash = "sha256-kQVrcHnV8z46V89HvC57V+QeO/mz5ja89y1RcX9AFsE=";
+      hash = "sha256-6GFe3KSkyQ0eKW3aSMfjM2rxjNTmdK0AZ6cKnnknpRs=";
     };
     "aarch64-linux" = {
       os = "Linux";
       arch = "arm64";
-      hash = "sha256-hRfLAEFkeUB12yeZDfk1rIPUAVcG/TZwKOzUOTWOj+Y=";
+      hash = "sha256-ATadLit72bVBaTjklR10ji1ie9u4so4EaHi9E90zGyo=";
     };
     "x86_64-linux" = {
       os = "Linux";
       arch = "x86_64";
-      hash = "sha256-vQ+SI0yvw3lId8YIElP8BEj/mT6daTu3wpOA5MG2DeA=";
+      hash = "sha256-bO9tADBkGcjrjNpmP71mSXMrgszuU0xEbi2dJZfAuG4=";
     };
     "x86_64-darwin" = {
       os = "Darwin";
       arch = "x86_64";
-      hash = "sha256-VmaXtzud4Lqd3yfc2UphbLE/EX0uL5oUh5PouUHS+bI=";
+      hash = "sha256-tprNHlWl2sMX39CablQakRH0JQvEqDhhrzTSTRc5tJA=";
     };
   };
   artifact = artifacts.${stdenv.hostPlatform.system};
