@@ -53,6 +53,10 @@
         system:
         {
           mr-boxington-modules = nixpkgs.legacyPackages.${system}.callPackage ./tests/mr-boxington.nix { };
+          noalloc-git-hook = nixpkgs.legacyPackages.${system}.callPackage ./tests/noalloc-git-hook.nix {
+            inherit pre-commit-hooks;
+            inherit (self.packages.${system}) noalloc;
+          };
           rcsh-language-server = self.packages.${system}.rcsh-language-server;
           tranquil-pds-vendor = self.packages.${system}.tranquil-pds.cargoDeps;
           pre-commit-check = pre-commit-hooks.lib.${system}.run {
@@ -92,6 +96,7 @@
         gufo = import ./home-modules/gufo.nix { inherit gufo; };
       };
       darwinModules = import ./darwin-modules;
+      lib.gitHooksModules = import ./git-hooks-modules;
       # flakeModules = import ./flake-modules;
     };
 }

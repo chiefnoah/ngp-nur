@@ -1,0 +1,88 @@
+#!/usr/bin/env rc
+flag e +
+
+cd `{dirname $0}
+
+for(tool in awk curl git jq mktemp nix perl) {
+  if(! whatis $tool > /dev/null >[2=1]) {
+    echo 'error: required command not found: '$tool >[1=2]
+    exit 127
+  }
+}
+
+file=default.nix
+repo=https://github.com/theconsensuslabs/noalloc
+
+current=`{awk '
+  $1 == "rev" {
+    gsub(/[";]/, "", $3)
+    print $3
+    exit
+  }
+' $file}
+latest=`{git ls-remote $repo.git HEAD | awk 'NR == 1 { print $1 }'}
+
+if(! ~ $#current 1 || ! ~ $#latest 1 || ~ $latest '') {
+  echo 'noalloc: could not determine the current or latest revision' >[1=2]
+  exit 1
+}
+
+short_current=`{printf %.7s $current}
+if(~ $current $latest) {
+  echo 'noalloc: current ('$short_current^')'
+  exit 0
+}
+
+date=`{curl -fsSL https://api.github.com/repos/theconsensuslabs/noalloc/commits/$latest |
+  jq -er '.commit.committer.date[0:10]'}
+if(! ~ $#date 1 || ~ $date '') {
+  echo 'noalloc: could not determine the commit date' >[1=2]
+  exit 1
+}
+version=0-unstable-$date
+
+archive=$repo/archive/$latest.tar.gz
+prefetch=`{nix store prefetch-file --json --unpack --name source $archive}
+hash=`{echo $prefetch | jq -er .hash}
+source=`{echo $prefetch | jq -er .storePath}
+if(! ~ $#hash 1 || ! ~ $#source 1) {
+  echo 'noalloc: cannot fetch the source archive' >[1=2]
+  exit 1
+}
+
+log=`{mktemp}
+# Force a hash mismatch without changing the package pins.
+if(nix build --impure --no-link --argstr source $source --argstr version $version --expr '
+  { source, version }:
+  let
+    flake = builtins.getFlake ("path:" + toString ../..);
+    package = flake.packages.${builtins.currentSystem}.noalloc;
+    updated = package.overrideAttrs (_: {
+      inherit version;
+      src = builtins.storePath source;
+      vendorHash = flake.inputs.nixpkgs.lib.fakeHash;
+    });
+  in updated.goModules
+' > $log >[2=1]) {
+  echo 'noalloc: expected a Go vendor hash mismatch' >[1=2]
+  rm $log
+  exit 1
+}
+
+vendor_hash=`{awk '/got: *sha256-/ { print $2 }' $log}
+if(! ~ $#vendor_hash 1) {
+  cat $log >[1=2]
+  rm $log
+  exit 1
+}
+rm $log
+
+perl -0pi -e 'BEGIN { ($version, $rev, $hash, $vendor) = splice @ARGV, 0, 4 }
+  s/version = "[^"]+"/version = "$version"/;
+  s/rev = "[^"]+"/rev = "$rev"/;
+  s/(?<!\w)hash = "[^"]+"/hash = "$hash"/;
+  s/vendorHash = "[^"]+"/vendorHash = "$vendor"/;' \
+  $version $latest $hash $vendor_hash $file
+
+short_latest=`{printf %.7s $latest}
+echo 'noalloc: '$short_current' -> '$short_latest' ('$version')'

@@ -1,0 +1,3 @@
+{
+  noalloc = ./noalloc.nix;
+}

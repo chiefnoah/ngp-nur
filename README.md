@@ -19,6 +19,7 @@ This repository currently exports:
 - `janet-lsp`
 - `memphis98-icon-theme`
 - `mr-boxington`
+- `noalloc`
 - `opencode-v2`
 - `rc2`
 - `rea`
@@ -410,6 +411,34 @@ The `mr-boxington` nix-darwin module installs `mbx`, prepends its Cargo shim to
   };
 }
 ```
+
+### noalloc
+
+The `noalloc` package provides the `noalloc` static analyzer and `jsongen` code generator for zero-allocation Go code.
+
+```console
+nix build .#noalloc
+nix run .#noalloc -- -h
+./pkgs/noalloc/update.rc
+```
+
+This repository also exports a `git-hooks.nix` module at `lib.gitHooksModules.noalloc`. Import it to enforce `noalloc` as a pre-commit hook:
+
+```nix
+pre-commit-hooks.lib.${system}.run {
+  src = ./.;
+  imports = [ inputs.ngp-nur.lib.gitHooksModules.noalloc ];
+  hooks.noalloc = {
+    enable = true;
+    settings = {
+      packages = [ "./..." ];
+      baseline = "noalloc.baseline";
+    };
+  };
+}
+```
+
+For `flake-parts`, add `inputs.ngp-nur.lib.gitHooksModules.noalloc` to `perSystem.pre-commit.settings.imports` and set `perSystem.pre-commit.settings.hooks.noalloc.enable = true`.
 
 ## Local Checks
 

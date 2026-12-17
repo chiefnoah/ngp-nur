@@ -12,6 +12,7 @@ updaters=\
 	./pkgs/mcp-victorialogs/update.rc \
 	./pkgs/mcp-victoriatraces/update.rc \
 	./pkgs/mr-boxington/update.rc \
+	./pkgs/noalloc/update.rc \
 	./pkgs/rcsh-language-server/update.rc \
 	./pkgs/rea/update.rc \
 	./pkgs/rust-glancer/update.rc \

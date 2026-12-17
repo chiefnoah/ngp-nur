@@ -44,6 +44,7 @@ in
   mcp-victorialogs = pkgs.callPackage ./pkgs/mcp-victorialogs { };
   mcp-victoriatraces = pkgs.callPackage ./pkgs/mcp-victoriatraces { };
   mr-boxington = pkgs.callPackage ./pkgs/mr-boxington { };
+  noalloc = pkgs.callPackage ./pkgs/noalloc { };
   retro-5-classic98-openbox-theme = pkgs.callPackage ./pkgs/retro-5-classic98-openbox-theme { };
   windows-classic-theme = pkgs.callPackage ./pkgs/windows-classic-theme { };
   windows98-lxqt-theme = pkgs.callPackage ./pkgs/windows98-lxqt-theme { };
