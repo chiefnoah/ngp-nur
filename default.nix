@@ -31,6 +31,7 @@ in
   blood-tools = pkgs.callPackage ./pkgs/blood-tools { };
   chicago95-theme = pkgs.callPackage ./pkgs/chicago95-theme { };
   celld = pkgs.callPackage ./pkgs/celld { };
+  deslop-please = pkgs.callPackage ./pkgs/deslop-please { };
   dnscontrol = pkgs.callPackage ./pkgs/dnscontrol { };
   dir2opds = pkgs.callPackage ./pkgs/dir2opds { };
   koreader-sync-server = pkgs.callPackage ./pkgs/koreader-sync-server { };

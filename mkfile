@@ -4,6 +4,7 @@ updaters=\
 	./pkgs/blood/update.rc \
 	./pkgs/blood-tools/update.rc \
 	./pkgs/celld/update.rc \
+	./pkgs/deslop-please/update.rc \
 	./pkgs/dir2opds/update.rc \
 	./pkgs/fx/update.rc \
 	./pkgs/goose/update.rc \

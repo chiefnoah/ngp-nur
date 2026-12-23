@@ -10,6 +10,7 @@ This repository currently exports:
 - `blood-tools`
 - `chicago95-theme`
 - `celld`
+- `deslop-please`
 - `dir2opds`
 - `dnscontrol`
 - `foundryvtt_14_367`
@@ -411,6 +412,31 @@ The `mr-boxington` nix-darwin module installs `mbx`, prepends its Cargo shim to
   };
 }
 ```
+
+### deslop-please
+
+The `deslop-please` package provides the `deslop-please` architectural linter for deep modules and narrow interfaces.
+
+```console
+nix build .#deslop-please
+nix run .#deslop-please -- --help
+./pkgs/deslop-please/update.rc
+```
+
+This repository also exports a `git-hooks.nix` module at `lib.gitHooksModules.deslop-please`. Import it to run `deslop-please` as a pre-commit hook:
+
+```nix
+pre-commit-hooks.lib.${system}.run {
+  src = ./.;
+  imports = [ inputs.ngp-nur.lib.gitHooksModules.deslop-please ];
+  hooks.deslop-please = {
+    enable = true;
+    settings.allFeatures = true;
+  };
+}
+```
+
+For `flake-parts`, add `inputs.ngp-nur.lib.gitHooksModules.deslop-please` to `perSystem.pre-commit.settings.imports` and set `perSystem.pre-commit.settings.hooks.deslop-please.enable = true`.
 
 ### noalloc
 

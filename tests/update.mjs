@@ -133,6 +133,36 @@ test('mr-boxington updater updates version, source hash, and cargoHash', t => {
   assert.ok(updated.includes(`cargoHash = "${cargoHash}";`));
 });
 
+test('deslop-please updater updates version, source hash, and cargoHash', t => {
+  const { root, stub, run } = fixture(t);
+  const pkg = join(root, 'pkgs', 'deslop-please');
+  cpSync(new URL('../pkgs/deslop-please/', import.meta.url), pkg, { recursive: true });
+  const version = '9.9.9';
+  const srcHash = 'sha256-deslopSrcHashTest=';
+  const cargoHash = 'sha256-deslopCargoHashTest=';
+
+  stub('git', `console.log('deadbeef\\trefs/tags/v${version}');`);
+  stub('nix', `
+    const args = process.argv.slice(2);
+    if (args[0] === 'store' && args[1] === 'prefetch-file') {
+      console.log(JSON.stringify({ hash: '${srcHash}', storePath: '/nix/store/fake-deslop-source' }));
+      process.exit(0);
+    }
+    if (args[0] === 'build') {
+      console.error('got:    ${cargoHash}');
+      process.exit(1);
+    }
+    process.exit(2);
+  `);
+
+  const result = run('./pkgs/deslop-please/update.rc');
+  assert.equal(result.status, 0, result.stderr);
+  const updated = readFileSync(join(pkg, 'default.nix'), 'utf8');
+  assert.ok(updated.includes(`version = "${version}";`));
+  assert.ok(updated.includes(`hash = "${srcHash}";`));
+  assert.ok(updated.includes(`cargoHash = "${cargoHash}";`));
+});
+
 test('noalloc updater updates version, rev, source hash, and vendorHash', t => {
   const { root, stub, run } = fixture(t);
   const pkg = join(root, 'pkgs', 'noalloc');

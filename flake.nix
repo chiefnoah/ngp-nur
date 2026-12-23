@@ -52,6 +52,12 @@
       checks = forAllSystems (
         system:
         {
+          deslop-please-git-hook =
+            nixpkgs.legacyPackages.${system}.callPackage ./tests/deslop-please-git-hook.nix
+              {
+                inherit pre-commit-hooks;
+                inherit (self.packages.${system}) deslop-please;
+              };
           mr-boxington-modules = nixpkgs.legacyPackages.${system}.callPackage ./tests/mr-boxington.nix { };
           noalloc-git-hook = nixpkgs.legacyPackages.${system}.callPackage ./tests/noalloc-git-hook.nix {
             inherit pre-commit-hooks;
