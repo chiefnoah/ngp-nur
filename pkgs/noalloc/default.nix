@@ -8,13 +8,13 @@
 
 buildGoModule {
   pname = "noalloc";
-  version = "0-unstable-2026-12-12";
+  version = "0-unstable-2026-12-21";
 
   src = fetchFromGitHub {
     owner = "theconsensuslabs";
     repo = "noalloc";
-    rev = "bfe6395779df0656b0d65690a30ee8112bd1779a";
-    hash = "sha256-s/fxRyDcFDcw8NDMHya9lQ0/gtIRDV/VEG0KDkbXAtw=";
+    rev = "9c0b54cc7e401b296c0564d95943fa31cf38f0d6";
+    hash = "sha256-ERAFqnNqA+1mmngrgiY+jvcVkOdBJRwQqmYcXMlDpRU=";
   };
 
   vendorHash = "sha256-QbyfSbLRzVPw1Ah8Ox2mwHjALXL8c8fTPHc8m6zAFK4=";

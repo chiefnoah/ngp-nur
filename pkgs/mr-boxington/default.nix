@@ -13,16 +13,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "mr-boxington";
-  version = "2.2.0";
+  version = "2.6.0";
 
   src = fetchFromGitHub {
     owner = "jdx";
     repo = "mr-boxington";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-oMQytkOPmEoKz/ut8Gfoczcw69LCkuUAlEiNUsljQQA=";
+    hash = "sha256-8FL/xnesy+VSmwBOQhhADYA2tu/xF3/cSvZW42p8Epk=";
   };
 
-  cargoHash = "sha256-ynwijikBqjR6zYx3guK9TPJm6Uye9B6y/biAntqPdPA=";
+  cargoHash = "sha256-h+A+/soxo9ViIEb3maYxnmUjarJCjFOXqBPj8UG18SA=";
   cargoBuildFlags = [ "--package=mbx" ];
 
   nativeBuildInputs = [

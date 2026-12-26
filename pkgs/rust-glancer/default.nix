@@ -6,16 +6,16 @@
 
 rustPlatform.buildRustPackage (finalAttrs: {
   pname = "rust-glancer";
-  version = "0.5.3";
+  version = "0.6.0";
 
   src = fetchFromGitHub {
     owner = "rust-glancer";
     repo = "rust-glancer";
     tag = "v${finalAttrs.version}";
-    hash = "sha256-DJMxxPmVKxRSvAn4n4FlvFIQpUsdDy41ShpQJVIMASA=";
+    hash = "sha256-cJO9QiIUTYvSI0nEz44bR2wZxy/7oFAnnkEoH1iZcDo=";
   };
 
-  cargoHash = "sha256-IkKOdQwb5xjzgdPzSBhN9771HaSTDjZr31EaPzZLsTc=";
+  cargoHash = "sha256-4y/OcWl+Us0uAjQRoHGeRrZ16BaC1I0E0uEAEF2NacI=";
   cargoBuildFlags = [ "--package=rust-glancer" ];
   cargoTestFlags = [ "--package=rust-glancer" ];
 
